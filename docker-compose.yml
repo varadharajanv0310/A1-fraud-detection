@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fraud
+      POSTGRES_PASSWORD: fraud
+      POSTGRES_DB: fraud
+    ports:
+      - "5435:5432"
+    volumes:
+      - fraud_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraud"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  serving:
+    build: { context: ., dockerfile: Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg://fraud:fraud@db:5432/fraud
+      REDIS_URL: redis://redis:6379/0
+      PORT: 8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: sh -c "python -m app.bootstrap && uvicorn app.api:app --host 0.0.0.0 --port 8001"
+
+  dashboard:
+    build: { context: ./dashboard, dockerfile: Dockerfile }
+    environment:
+      VITE_API_PROXY: http://serving:8001
+    ports:
+      - "5176:5176"
+    depends_on:
+      - serving
+
+volumes:
+  fraud_pgdata:
