@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import time
 
 import httpx
@@ -17,7 +18,7 @@ import httpx
 from .config import FEATURES
 from .data import generate
 
-API = "http://localhost:8001"
+API = os.getenv("SCORE_API", "http://localhost:8001")
 
 
 def replay(n: int, rate: float, drift: float, seed: int) -> dict:
