@@ -16,16 +16,27 @@ def run() -> None:
     init_db()
     db = SessionLocal()
     try:
-        existing = db.query(ModelVersion).count()
+        active = (
+            db.query(ModelVersion)
+            .filter(ModelVersion.is_active == True)  # noqa: E712
+            .order_by(ModelVersion.version.desc())
+            .first()
+        )
+        has_usable = active is not None and os.path.exists(active.artefact_path)
     finally:
         db.close()
-    if existing:
-        print("[bootstrap] model already present — skipping")
+    if has_usable:
+        print(f"[bootstrap] usable active model v{active.version} present — skipping")
         return
 
+    # No usable model (fresh DB, or DB rows point to missing artefacts, e.g. paths
+    # from another host). Train a fresh version and activate it.
+    from .model import next_version
+
+    version = next_version()
     df = generate(n=20000, seed=0)
-    info = train_and_export(df, version=1, reason="initial")
-    print(f"[bootstrap] trained v1 AUC={info['auc']:.4f} n={info['n_train']}")
+    info = train_and_export(df, version=version, reason="initial")
+    print(f"[bootstrap] trained v{version} AUC={info['auc']:.4f} n={info['n_train']}")
 
     os.makedirs(MODEL_STORE, exist_ok=True)
     ref = {f: df[f].tolist() for f in FEATURES}

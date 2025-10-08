@@ -31,7 +31,7 @@ def train_and_export(df: pd.DataFrame, version: int, reason: str = "initial") ->
     auc = float(roc_auc_score(yte, clf.predict_proba(Xte)[:, 1]))
 
     onx = to_onnx(clf, Xtr[:1], options={id(clf): {"zipmap": False}})
-    path = os.path.join(MODEL_STORE, f"model_v{version}.onnx")
+    path = f"{MODEL_STORE}/model_v{version}.onnx"
     with open(path, "wb") as f:
         f.write(onx.SerializeToString())
 

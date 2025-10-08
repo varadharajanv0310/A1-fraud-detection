@@ -36,6 +36,8 @@ services:
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
+    volumes:
+      - fraud_models:/app/models_store
     command: sh -c "python -m app.bootstrap && uvicorn app.api:app --host 0.0.0.0 --port 8001"
 
   stream:
@@ -61,3 +63,4 @@ services:
 
 volumes:
   fraud_pgdata:
+  fraud_models:
