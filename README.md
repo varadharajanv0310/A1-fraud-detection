@@ -1,4 +1,4 @@
-# A1 — Real-Time Fraud Detection + Observability
+# A1 — Real-Time FraudGuard + Observability
 
 A streaming transaction-fraud system with **online ONNX serving**, **live drift
 monitoring**, and an **automated retrain loop** — the whole cycle observable in a
@@ -104,3 +104,26 @@ Run `scripts/verify.py` for the 6/6 live gate driver.
 Rolling-window PSI drift (`app/drift.py`); retrain-on-drift with cooldown
 hysteresis (`app/monitor.py`); ONNX inference for sub-ms scoring (`app/model.py`);
 hot-swappable model reference (`app/state.py`).
+
+## Project structure
+
+```
+FraudGuard/
+├── app/model.py          # train → ONNX → versioned registry; onnxruntime scoring
+├── app/drift.py monitor.py  # PSI/KS drift; closed loop drift→retrain→hot-swap
+├── app/feature_store.py state.py  # Redis online features; hot-swappable model
+├── app/api.py replay.py bootstrap.py  # FastAPI; stream replay; baseline+reference
+├── dashboard/            # React live observability (1s polling)
+├── scripts/verify.py     # e2e gate (latency, drift, retrain loop)
+└── docker-compose.yml    # db + redis + serving + stream + dashboard
+```
+
+## Screenshots
+
+> _Placeholder — live dashboard GIF: latency tiles, score histogram, drift alerts, model-version bump._ `docs/dashboard.gif`
+
+## Roadmap / future improvements
+
+- SHAP explanations per flagged transaction; champion/challenger shadow scoring
+- Prometheus/Grafana export + alerting webhooks; feature-level drift attribution
+- Real IEEE-CIS dataset replay (drop-in for the synthetic generator)
