@@ -85,7 +85,7 @@ def _load_reference():
         state.set_reference(ref)
 
 
-app = FastAPI(title="A1 Fraud Detection", lifespan=lifespan)
+app = FastAPI(title="driftguard", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 

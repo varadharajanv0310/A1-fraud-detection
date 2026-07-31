@@ -1,4 +1,4 @@
-"""End-to-end gate driver for A1. Requires serving up (:8001), db+redis up,
+"""End-to-end gate driver for driftguard. Requires serving up (:8001), db+redis up,
 baseline model bootstrapped. Exercises: latency, drift firing, and the closed
 retrain loop. Exit 0 only if all pass."""
 
